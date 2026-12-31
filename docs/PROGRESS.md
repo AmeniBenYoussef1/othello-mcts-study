@@ -5,7 +5,7 @@
 | 0 | Set up repository, run existing tests | Done (32 tests passed) |
 | 1 | Fair evaluation with paired openings | Done (45 tests pass) |
 | 2 | Simulation and time budgets | Done (69 tests pass) |
-| 3 | GRAVE | In progress: code done (93 tests pass), tuning in progress |
+| 3 | GRAVE | In progress: tuned (93 tests pass), final comparison running |
 | 4 | Fix known bugs, train the network | To do |
 | 5 | PUCT in the tournament | To do |
 | 6 | Endgame solver and decision quality | To do |
@@ -22,7 +22,7 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 - Opening sets: `python run_make_openings.py` writes `results/openings_final.csv` (200) and `results/openings_tuning.csv` (100)
 - Step 1 check: `python run_fairness_check.py` writes `results/step1_fairness_check.csv`
 - Step 2 speed: `python run_speed_test.py` writes `results/step2_speed.csv` (about one minute, run it alone)
-- Step 3 tuning: `python run_step3.py tune`, then commit `results/step3/settings.json`
+- Step 3 tuning: `python run_step3.py tune --accept-edge bias`, then commit `results/step3/settings.json`
 - Step 3 comparison: `python run_step3.py final`
 
 ## Step 1: fair evaluation
@@ -50,6 +50,11 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 
 - Bug found during the first tuning: UCT gave the playout result to the wrong player after an odd number of plies. It is fixed and tested. The first tuning is invalid and kept in `results/invalid_uct_bug/`.
 - GRAVE sometimes misses the best move in solved endgames, because its formula has no exploration term. Changing `bias` or doing more simulations did not remove this. To be measured properly in step 6.
+
+- Tuning (200 games per value, 200 simulations, tuning openings): UCT `c=0.7`, GRAVE `ref=50` and `bias=1e-5`. All values are in `results/step3/summary.csv`.
+- UCT `c=0.7` beat every other value tested. The four `ref` values cannot be separated, nor can most `bias` values.
+- GRAVE scored below 50% against the tuned UCT at every setting tested.
+- These settings are fixed before the final openings are used, and will not be changed afterwards.
 
 ## Known problems, not fixed yet
 - `checkpoint_gen1.pt` was selected with the old, wrong match code. It will be replaced in step 4.
