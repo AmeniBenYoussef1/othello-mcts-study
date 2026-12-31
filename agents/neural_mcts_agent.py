@@ -25,7 +25,7 @@ class _Node:
 
 class NeuralMCTSAgent:
     def __init__(self, game, network, n_simulations=None, c_puct=1.5,
-                 dirichlet_alpha=0.3, dirichlet_eps=0.25, device="cpu", time_limit=None):
+                 dirichlet_alpha=0.3, dirichlet_eps=0.25, device="cpu", time_limit=None, seed=None):
         self.game = game
         self.network = network.to(device).eval()
         self.budget = Budget(n_simulations, time_limit)
@@ -35,11 +35,18 @@ class NeuralMCTSAgent:
         self.dirichlet_alpha = dirichlet_alpha
         self.dirichlet_eps = dirichlet_eps
         self.device = device
+        self.rng = np.random.default_rng(seed)
+
+    def reseed(self, seed):
+        self.rng = np.random.default_rng(seed)
 
     def search(self, state, add_noise=False):
         self.budget.start()  # before the root expansion, which calls the network
         root = _Node(state)
-        self._expand(root, add_noise=add_noise)
+        # Count the root evaluation as a first visit. With 0 visits, the first
+        # selection would ignore the priors.
+        root.value_sum = self._expand(root, add_noise=add_noise)
+        root.visits = 1
         while self.budget.next_simulation():
             node = root
             path = [node]
@@ -64,7 +71,7 @@ class NeuralMCTSAgent:
             moves = list(visit_counts.keys())
             weights = np.array([v ** (1.0 / temperature) for v in visit_counts.values()], dtype=np.float64)
             weights /= weights.sum()
-            move = np.random.choice(moves, p=weights)
+            move = int(self.rng.choice(moves, p=weights))
         self.last_time = self.budget.elapsed()  # include the choice of the move
         return move
 
@@ -93,7 +100,7 @@ class NeuralMCTSAgent:
         priors, value = self._evaluate(node.state)
         moves = list(priors.keys())
         if add_noise and moves:
-            noise = np.random.dirichlet([self.dirichlet_alpha] * len(moves))
+            noise = self.rng.dirichlet([self.dirichlet_alpha] * len(moves))
             priors = {
                 mv: (1 - self.dirichlet_eps) * priors[mv] + self.dirichlet_eps * eps_noise
                 for mv, eps_noise in zip(moves, noise)

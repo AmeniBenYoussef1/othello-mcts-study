@@ -18,13 +18,21 @@ from eval.elo import bootstrap_winrate_ci, elo_diff_from_winrate
 from eval.openings import load_openings
 from eval.tournament import CSV_FIELDS, play_opening, summarise
 
-AGENT_TYPES = {"UCT": MCTSAgent, "GRAVE": GraveAgent}
+AGENT_TYPES = {"UCT": MCTSAgent, "GRAVE": GraveAgent}  # PUCT: see make_agent
 MATCH_FIELDS = ["settings_a", "settings_b", "openings_file", "match_seed"]
 RUN_FIELDS = ["commit", "processes", "machine"]
 
 
 def make_agent(game, settings):
     options = {k: v for k, v in settings.items() if k != "type"}
+    if settings["type"] == "PUCT":
+        # Imported here so that UCT and GRAVE runs do not need torch.
+        import torch
+        from agents.neural_mcts_agent import NeuralMCTSAgent
+        from model.checkpoint import load_checkpoint
+        torch.set_num_threads(1)  # one core, like UCT and GRAVE
+        network, _ = load_checkpoint(options.pop("checkpoint"))
+        return NeuralMCTSAgent(game, network, **options)
     return AGENT_TYPES[settings["type"]](game, **options)
 
 
@@ -43,7 +51,7 @@ def committed_code_version():
     """
     changed = subprocess.run(
         ["git", "status", "--porcelain", "--untracked-files=all", "--",
-         "*.py", "results/openings_*.csv", "results/*/settings.json"],
+         "*.py", "results/openings_*.csv", "results/*/settings.json", "*.pt"],
         capture_output=True, text=True, check=True).stdout
     if changed:
         raise SystemExit("commit these files first:\n" + changed)

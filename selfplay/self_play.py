@@ -27,7 +27,7 @@ def play_self_play_game(game, agent, temperature_moves=10, temperature=1.0, add_
             move_list = list(visit_counts.keys())
             weights = np.array([v ** (1.0 / temp) for v in visit_counts.values()], dtype=np.float64)
             weights /= weights.sum()
-            move = move_list[np.random.choice(len(move_list), p=weights)]
+            move = move_list[agent.rng.choice(len(move_list), p=weights)]
         else:
             move = max(visit_counts, key=visit_counts.get)
 

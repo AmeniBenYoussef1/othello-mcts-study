@@ -6,4 +6,6 @@ venv/
 checkpoints/
 runs/
 *.pt
+*.npz
+*.tmp
 training_log.txt

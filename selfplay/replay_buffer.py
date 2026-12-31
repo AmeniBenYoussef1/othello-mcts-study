@@ -1,3 +1,4 @@
+import os
 import random
 from collections import deque
 
@@ -42,6 +43,18 @@ class ReplayBuffer:
                     self.buffer.append((p, pol, z))
             else:
                 self.buffer.append((planes, policy, z))
+
+    def save(self, path):
+        """Save all examples. The file is replaced only once complete."""
+        planes, policies, values = zip(*self.buffer)
+        with open(path + ".tmp", "wb") as f:
+            np.savez(f, planes=np.stack(planes), policies=np.stack(policies), values=np.array(values))
+        os.replace(path + ".tmp", path)
+
+    def load(self, path):
+        with np.load(path) as data:
+            self.buffer.clear()
+            self.buffer.extend(zip(data["planes"], data["policies"], data["values"].tolist()))
 
     def sample(self, batch_size):
         batch = random.choices(self.buffer, k=batch_size)

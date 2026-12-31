@@ -42,8 +42,7 @@ def run_generation(
     openings = generate_openings(game, eval_games // 2, seed=random.getrandbits(32))  # two games each
     result = play_match(game, challenger_agent, current_agent, openings)
 
-    decided = result["wins_a"] + result["wins_b"]
-    win_rate = result["wins_a"] / decided if decided else 0.5
+    win_rate = sum(result["pair_scores"]) / len(result["pair_scores"])  # draw = 0.5
     promoted = win_rate >= promotion_threshold
 
     return {
