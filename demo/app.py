@@ -30,6 +30,11 @@ BOARD_CSS = """
     text-align: center !important; padding: 10px !important; border-radius: 8px !important;
     background: #1a1a1a !important; color: #eee !important; font-weight: 600 !important;
 }
+/* Gradio puts the class on a box and on the text inside it. */
+.score-card .score-card, .status-bar .status-bar { border: none !important; padding: 0 !important; }
+.score-black *, .status-bar * { color: #f5f5f5 !important; }
+.score-white * { color: #111111 !important; }
+.board { gap: 0px !important; }
 .board-row { gap: 0px !important; justify-content: center !important; }
 .cell {
     min-width: 64px !important; width: 64px !important; height: 64px !important; max-width: 64px !important;
@@ -213,11 +218,12 @@ with gr.Blocks(title="OthelloZero") as demo:
             white_score = gr.Markdown(score_text(start, 0)[1], elem_classes=["score-card", "score-white"])
         status = gr.Markdown(status_text(start, 0), elem_classes=["status-bar"])
         buttons = []
-        for r in range(BOARD_SIZE):
-            with gr.Row(elem_classes=["board-row"]):
-                for c in range(BOARD_SIZE):
-                    label, classes = cell_content(start, 0, r * BOARD_SIZE + c, None, None)
-                    buttons.append(gr.Button(label, elem_classes=classes))
+        with gr.Column(elem_classes=["board"]):
+            for r in range(BOARD_SIZE):
+                with gr.Row(elem_classes=["board-row"]):
+                    for c in range(BOARD_SIZE):
+                        label, classes = cell_content(start, 0, r * BOARD_SIZE + c, None, None)
+                        buttons.append(gr.Button(label, elem_classes=classes))
         reset = gr.Button("New game")
 
     with gr.Tab("Inside the AI"):
