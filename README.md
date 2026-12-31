@@ -1,99 +1,87 @@
-# OthelloZero
+# Learned knowledge in Monte Carlo search: 6x6 Othello
 
-Agent Othello par auto-apprentissage : Monte-Carlo Tree Search guidée par
-un réseau de neurones résiduel, entraîné par auto-jeu (self-play), à la
-manière d'AlphaZero.
+How much does learned knowledge add to Monte Carlo search? This project
+compares three algorithms on 6x6 Othello:
 
+- **UCT** and **GRAVE**, which use random playouts and learn nothing before the game;
+- **PUCT**, which is guided by a neural network trained by self-play.
 
-## Fonctionnalités
+The full report is in [docs/report/report.pdf](docs/report/report.pdf).
 
-- **Moteur de jeu** en bitboards, paramétrable en taille de plateau (6x6
-  par défaut, 8x8 supporté), validé par un perft conforme aux valeurs de
-  référence connues.
-- **Agents de référence** : aléatoire, glouton, positionnel, alpha-bêta,
-  MCTS classique — pour évaluer et comparer l'agent neuronal.
-- **Réseau de neurones résiduel** (PyTorch) avec tête de politique et tête
-  de valeur, couplé à une recherche MCTS guidée par PUCT.
-- **Boucle d'auto-apprentissage** : parties d'auto-jeu, tampon de rejeu
-  avec augmentation par symétrie diédrale (8 transformations), entraînement,
-  évaluation challenger vs courant, promotion automatique.
-- **Évaluation Elo** : classement par régression Bradley-Terry (algorithme
-  MM), intervalles de confiance par bootstrap, tournoi round-robin entre
-  agents.
-- **Étude d'ablation** quantifiant l'apport de chaque composant du pipeline
-  (bruit d'exploration, augmentation de données, taille du réseau,
-  profondeur de recherche MCTS).
-- **Démonstrateur interactif** (Gradio) pour jouer contre l'IA, avec
-  affichage en temps réel de la probabilité de victoire.
+## Results
 
-## Résultats
+Win rate of the first algorithm in the final matches (a draw counts 0.5),
+with 95% bootstrap intervals. This table is written by `make_report.py` from
+the CSV files.
 
-> **Résultats invalides.** Le tableau et la conclusion ci-dessous viennent de
-> l'ancienne évaluation : parties répétées et vainqueur parfois inversé quand
-> un joueur passait. Ils seront remplacés à la fin du projet.
-
-Comparaison round-robin + classement Elo de 5 configurations (plateau
-6x6, 1 génération d'entraînement) :
-
-| agent | elo | W-L-D | IC 95% winrate |
+<!-- results:start -->
+| Match | Games | Win rate | 95% interval |
 |---|---|---|---|
-| baseline | 0 | 25-10-5 | [0.55, 0.82] |
-| no_root_noise | -76 | 20-15-5 | [0.42, 0.71] |
-| no_augmentation | -112 | 20-20-0 | [0.35, 0.65] |
-| small_net | -185 | 10-20-10 | [0.25, 0.50] |
-| few_simulations | -185 | 15-25-0 | [0.23, 0.53] |
+| PUCT vs UCT, 200 simulations | 400 | 90.0% | 87.1% to 92.5% |
+| PUCT vs UCT, 0.1 s | 200 | 88.0% | 83.8% to 92.0% |
+| PUCT vs GRAVE, 200 simulations | 400 | 91.0% | 88.4% to 93.5% |
+| PUCT vs GRAVE, 0.1 s | 200 | 87.5% | 83.2% to 91.5% |
+| GRAVE vs UCT, 50 simulations | 400 | 49.0% | 44.6% to 53.5% |
+| GRAVE vs UCT, 200 simulations | 400 | 35.6% | 31.6% to 39.5% |
+| GRAVE vs UCT, 800 simulations | 400 | 33.9% | 30.2% to 37.5% |
+| GRAVE vs UCT, 0.1 s | 400 | 47.5% | 43.1% to 51.9% |
+<!-- results:end -->
 
-Chaque composant du pipeline contribue positivement au niveau de jeu ;
-réduire la recherche MCTS ou la taille du réseau est ce qui coûte le plus
-cher en performance.
+The report also covers decisions in solved endgames, a decreasing exploration
+constant and the limits of the study.
 
 ## Installation
 
 ```bash
-python -m venv venv && source venv/bin/activate
+python -m venv venv
+venv\Scripts\activate          # Windows (Linux/macOS: source venv/bin/activate)
 pip install -r requirements.txt
 ```
 
-## Utilisation
-
-**Lancer les tests**
+## Usage
 
 ```bash
-pytest tests/ -v
+pytest tests/ -v               # run the tests
+python demo/app.py             # start the app, then open the link it prints
 ```
 
-**Jouer contre l'IA**
+The app has three tabs: **Play** (play against the algorithm of your choice),
+**Inside the AI** (visits and value of each move) and **Results** (read from
+the CSV files).
 
-```bash
-python demo/app.py
+## Reproducing the results
+
+| Command | What it does | Output |
+|---|---|---|
+| `python run_make_openings.py` | creates the tuning and final openings | `results/openings_*.csv` |
+| `python run_fairness_check.py` | checks the match protocol | `results/step1_fairness_check.csv` |
+| `python run_speed_test.py` | measures the speed of UCT and PUCT | `results/step2_speed.csv` |
+| `python run_step3.py tune --accept-edge bias` | tunes UCT and GRAVE | `results/step3/` |
+| `python run_step3.py final` | GRAVE against UCT | `results/step3/` |
+| `python run_strong_training.py --minutes 45` | trains the network | `results/step4/`, `checkpoint_strong.pt` |
+| `python run_step5.py` | PUCT against UCT and GRAVE | `results/step5/` |
+| `python run_step6.py` | decisions in solved endgames | `results/step6/` |
+| `python run_step7.py` | decreasing exploration constant | `results/step7/` |
+| `python make_report.py` | fills the report and the table above | `docs/report/main.tex` |
+
+Finished matches are not played again. To redo them, first move the files of
+the matching `games/` folder. To train again from zero, first move the
+checkpoints. Games with a time limit cannot be replayed exactly, because the
+number of simulations depends on the computer.
+
+`results/invalid_uct_bug/` holds old results made wrong by a bug in UCT. They
+are kept for information only and must not be used.
+
+## Structure
+
 ```
-
-Ouvre le lien local affiché dans le terminal. Utilise le réseau entraîné
-présent dans `checkpoint_gen1.pt` (variable d'environnement
-`OTHELLOZERO_CHECKPOINT` pour pointer vers un autre checkpoint), sinon
-retombe automatiquement sur un agent alpha-bêta.
-
-**Lancer un entraînement**
-
-```bash
-python run_generation_demo.py       # démo rapide, une génération
-python run_strong_training.py       # entraînement long, plusieurs générations, reprise automatique
-```
-
-**Reproduire l'étude d'ablation**
-
-```bash
-python run_ablations_demo.py
-```
-
-## Structure du dépôt
-
-```
-engine/      moteur de jeu (bitboards)
-agents/      agents de référence et agent MCTS neuronal
-model/       réseau PyTorch, boucle d'entraînement
-selfplay/    génération de parties, tampon de rejeu
-eval/        tournois, classement Elo, ablations
-demo/        démonstrateur interactif (Gradio)
-tests/       tests unitaires
+engine/      rules of the game (bitboards)
+agents/      UCT, GRAVE, PUCT and simple agents
+model/       PyTorch network and training
+selfplay/    self-play games and replay buffer
+eval/        openings, matches, Elo, endgame solver
+demo/        Gradio app
+tests/       unit tests
+results/     raw results (CSV)
+docs/        specification, progress and report
 ```

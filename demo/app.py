@@ -176,6 +176,12 @@ def new_game():
 
 # --- Results --------------------------------------------------------------- #
 
+def match_label(name):
+    """final_puct_vs_uct_200sims -> PUCT vs UCT, 200 sims"""
+    first, _, second, budget = name[len("final_"):].split("_")
+    return f"{first.upper()} vs {second.upper()}, " + budget.replace("sims", " sims").replace("0.1s", "0.1 s")
+
+
 def match_results():
     """Final matches of steps 3 and 5, read from the CSV files."""
     rows = []
@@ -185,7 +191,7 @@ def match_results():
             with open(path, newline="") as f:
                 rows += [r for r in csv.DictReader(f) if r["match"].startswith("final_")]
     return pd.DataFrame([{
-        "Match (first against second)": r["match"][len("final_"):].replace("_", " "),
+        "Match (first against second)": match_label(r["match"]),
         "Games": int(r["games"]), "Win rate": float(r["win_rate_a"]),
         "95% low": float(r["ci_low"]), "95% high": float(r["ci_high"]),
     } for r in rows], columns=["Match (first against second)", "Games", "Win rate", "95% low", "95% high"])
@@ -232,7 +238,8 @@ with gr.Blocks(title="OthelloZero") as demo:
 
     with gr.Tab("Results"):
         gr.Markdown("Win rate of the first algorithm (a draw counts 0.5). 0.5 means equal strength.")
-        gr.BarPlot(match_results(), x="Match (first against second)", y="Win rate", y_lim=[0, 1])
+        gr.BarPlot(match_results(), x="Match (first against second)", y="Win rate", y_lim=[0, 1],
+                   x_label_angle=-40, height=380)
         gr.Dataframe(match_results(), interactive=False)
         gr.Markdown("Share of solved endgames where the chosen move keeps the best outcome.")
         gr.Dataframe(endgame_results(), interactive=False)

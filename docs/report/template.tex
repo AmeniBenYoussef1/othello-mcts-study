@@ -1,0 +1,460 @@
+\documentclass[12pt,a4paper,openany]{report}
+
+% Do not edit main.tex: it is generated from template.tex by make_report.py,
+% which replaces every marked key by a value computed from the CSV files.
+
+% ---------------------------------------------------------
+% Project metadata
+% ---------------------------------------------------------
+\newcommand{\ProjectTitle}{Learned Knowledge in Monte Carlo Search}
+\newcommand{\ProjectSubtitle}{Comparing UCT, GRAVE and PUCT in 6x6 Othello}
+\newcommand{\CourseName}{Monte Carlo Search and Games}
+\newcommand{\AuthorNames}{Ameni Ben Youssef}
+\newcommand{\SupervisorName}{Prof. Tristan Cazenave}
+\newcommand{\AcademicYear}{2026--2027}
+\newcommand{\ProgramName}{Master Artificial Intelligence \& Big Data}
+\newcommand{\Institution}{Université Paris Dauphine -- Tunis Campus}
+
+% ---------------------------------------------------------
+% Encoding, language, layout
+% ---------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,left=2.8cm,right=2.4cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\usepackage{needspace}
+
+% ---------------------------------------------------------
+% Figures, mathematics, colors, tables
+% ---------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\graphicspath{{images/}}
+\usepackage{amsmath,amssymb}
+\usepackage[table,dvipsnames]{xcolor}
+\definecolor{mainblue}{HTML}{12355B}
+\definecolor{darkblue}{HTML}{0B2545}
+\definecolor{accentblue}{HTML}{2F80ED}
+\definecolor{mainred}{HTML}{C0392B}
+\definecolor{successgreen}{HTML}{1E8449}
+\definecolor{warningorange}{HTML}{E67E22}
+\definecolor{lightgray}{HTML}{F4F6F7}
+\definecolor{rowlight}{HTML}{F8FBFF}
+\definecolor{midgrey}{HTML}{8A8F98}
+\definecolor{seriesUCT}{HTML}{257DE0}
+\definecolor{seriesGRAVE}{HTML}{F47230}
+\definecolor{seriesPUCT}{HTML}{00B894}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\renewcommand{\arraystretch}{1.28}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\tabcolsep}{5pt}
+
+% ---------------------------------------------------------
+% Diagrams and boxes
+% ---------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{bluebox}[1][]{
+  enhanced, breakable, colback=accentblue!7, colframe=accentblue,
+  arc=5pt, left=9pt, right=9pt, top=7pt, bottom=7pt, fonttitle=\bfseries, #1}
+\newtcolorbox{orangebox}[1][]{
+  enhanced, breakable, colback=warningorange!8, colframe=warningorange,
+  arc=5pt, left=9pt, right=9pt, top=7pt, bottom=7pt, fonttitle=\bfseries, #1}
+\newenvironment{keybox}[1][Key insight]{\begin{bluebox}[title={#1}]\small}{\end{bluebox}}
+\newcommand{\statusbox}[3]{\tikz[baseline=(b.base)]\node[draw=darkblue,fill=#1,text=#2,rounded corners=1.5pt,
+  inner xsep=3pt,inner ysep=1.8pt,font=\scriptsize\sffamily\bfseries,line width=0.6pt](b){#3};}
+\newcommand{\FULL}{\statusbox{successgreen}{white}{FULLY ANSWERED}}
+\newcommand{\PARTIAL}{\statusbox{warningorange!25}{darkblue}{PARTIALLY ANSWERED}}
+\newcommand{\question}[2]{\begin{tcolorbox}[enhanced,colback=white,colframe=darkblue!30,boxrule=0.5pt,arc=3pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,fontupper=\small\itshape]#1\hfill\upshape #2\end{tcolorbox}}
+
+% ---------------------------------------------------------
+% Headings
+% ---------------------------------------------------------
+\usepackage{titlesec}
+\titleclass{\chapter}{top}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{darkblue}}
+  {\filleft\fontsize{48}{48}\selectfont\textcolor{accentblue!70}{\thechapter}}
+  {-10pt}{\Huge\filleft}[\vspace{0.4em}{\color{darkblue}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-38pt}{14pt}
+\titleformat{\section}
+  {\Needspace{5\baselineskip}\normalfont\Large\bfseries\color{mainblue}}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titleformat{\subsection}
+  {\Needspace{4\baselineskip}\normalfont\large\bfseries\color{accentblue}}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries\color{warningorange}}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{0.6em}{0.6em}
+
+% ---------------------------------------------------------
+% Table of contents, headers, lists, links
+% ---------------------------------------------------------
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\Huge\bfseries\color{darkblue}}
+\renewcommand{\cftchapfont}{\bfseries\color{darkblue}}
+\renewcommand{\cftchappagefont}{\bfseries\color{darkblue}}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{10pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{darkblue}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{darkblue}\ProjectTitle}
+\fancyfoot[C]{\color{darkblue}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\color{darkblue}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt,itemsep=3pt,leftmargin=1.2cm,label=\textcolor{accentblue}{\small$\blacktriangleright$}}
+\setlist[enumerate]{topsep=3pt,itemsep=3pt,leftmargin=1.2cm}
+\usepackage[colorlinks=true,linkcolor=mainblue,citecolor=successgreen,urlcolor=accentblue,bookmarksnumbered=true]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\addto\captionsenglish{\renewcommand{\contentsname}{Table of Contents}}
+\hypersetup{pdftitle={\ProjectTitle},pdfsubject={Monte Carlo Search and Games -- Project Report},pdfauthor={Ameni Ben Youssef}}
+
+\begin{document}
+\pagenumbering{roman}
+
+% ---------------------------------------------------------
+% Title page
+% ---------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \IfFileExists{images/Dauphine_logo_2019_-_Bleu.png}{%
+    \includegraphics[width=0.45\linewidth]{images/Dauphine_logo_2019_-_Bleu.png}\par}{}
+  \vspace{0.6cm}
+  {\large\scshape\Institution\par}
+  {\normalsize\ProgramName\par}
+  \vspace{0.3cm}
+  {\color{accentblue}\rule{\linewidth}{1.2pt}}\par
+  \vspace{1.6cm}
+  {\large\scshape Course: \CourseName\par}
+  \vspace{0.8cm}
+  {\Huge\bfseries\color{darkblue}\ProjectTitle\par}
+  \vspace{0.5cm}
+  {\Large\itshape\ProjectSubtitle\par}
+  \vspace{1.2cm}
+  \IfFileExists{images/dauphine.png}{\includegraphics[width=0.2\textwidth]{images/dauphine.png}\par}{}
+  \vfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \raggedright\large\textbf{Author}\\[0.2cm]\AuthorNames
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \raggedleft\large\textbf{Supervised by}\\[0.2cm]\SupervisorName
+  \end{minipage}
+  \vfill
+  {\color{accentblue}\rule{\linewidth}{1.2pt}}\par
+  \vspace{0.3cm}
+  {\large Academic Year \AcademicYear\par}
+  {\large\today\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =========================================================
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Context}
+Monte Carlo Tree Search can play a game knowing only its rules: it estimates a position by finishing the game at random many
+times. AlphaZero~\cite{alphazero} replaced these random playouts with a neural network trained by self-play. This project
+measures what that learned knowledge is worth in a small game, 6x6 Othello, where all experiments fit on one laptop. It compares
+UCT and GRAVE, which learn nothing before the game, with PUCT, which is guided by a network.
+
+\section{Research Questions}
+\begin{enumerate}
+  \item How much stronger is PUCT than UCT and GRAVE, with equal simulations and with equal time per move?
+  \item How often does each algorithm keep the best possible outcome in solved endgames?
+  \item Does an exploration constant that decreases during the game beat a tuned fixed one?
+\end{enumerate}
+
+\section{Main Results}
+\begin{itemize}
+  \item \textbf{Learned knowledge helps a lot.} PUCT won <<match:final_puct_vs_uct_200sims>> of the points against UCT with 200 simulations
+        per move, and <<match:final_puct_vs_uct_0.1s>> with 0.1~s per move. Results against GRAVE are similar.
+  \item \textbf{In endgames it helps most when the search is short.} PUCT makes more correct decisions than UCT with 50 simulations, but no
+        difference is detected with 800.
+  \item \textbf{No advantage was detected for a decreasing constant.} This was tested only for UCT.
+\end{itemize}
+GRAVE, which was expected to improve on UCT, was clearly weaker with 200 and 800 simulations.
+
+
+% =========================================================
+\chapter{Algorithms}
+\label{chap:algorithms}
+
+\section{Related Work}
+UCT~\cite{uct} applies a bandit formula at each node of the tree, balancing moves that score well against moves that have been
+tried little. RAVE~\cite{rave} learns faster with ``all moves as first'' (AMAF) statistics, which credit a move whenever it is
+played later in a simulation. GRAVE~\cite{grave} takes these statistics from the closest ancestor with enough playouts, so that
+they rest on more data. It was evaluated on Atarigo, Knightthrough, Domineering and Go, but not on Othello. PUCT, in the form used by
+AlphaZero~\cite{alphazero}, uses a network that gives a prior probability for each move and a value for each position, so that no
+random playout is needed.
+
+\section{Compared Algorithms}
+The three algorithms use the same rules engine, stop after a number of simulations or a time limit, and play the most visited move
+at the root. Below, $N$ is the number of visits of a node, $n$ that of a move and $\mu$ the mean result of the move.
+
+\paragraph{UCT} A win counts 1, a draw 0.5 and a loss 0. The search follows the move with the highest
+\[ \mu + c\,\sqrt{\frac{\ln N}{n}}. \]
+
+\paragraph{GRAVE} Let $n_A$ and $\mu_A$ be the AMAF statistics of the move for the same colour, read from the closest ancestor with more
+than \emph{ref} playouts, or from the root if there is none. The search follows the move with the highest
+\[ (1-\beta)\,\mu + \beta\,\mu_A, \qquad \beta = \frac{n_A}{n_A + n + \mathit{bias}\; n_A\, n}. \]
+This formula has no exploration term: a move that starts badly may not be tried again.
+
+\paragraph{PUCT} Let $P$ be the prior given by the network and $Q$ the mean value, between $-1$ and $1$. The search follows the move
+with the highest
+\[ Q + c_{\mathrm{puct}}\, P\, \frac{\sqrt{N}}{1+n}. \]
+No noise is added at the root during evaluation. The constant $c_{\mathrm{puct}} = 1.5$ was not tuned.
+
+\section{Network and Training}
+The network is a small residual network, with 3 blocks of 32 channels, a policy output and a value output. It sees the discs of the
+player to move, those of the opponent, and the legal moves. It was trained only by self-play, as summarised in \cref{tab:training}. Each
+new network replaced the previous one without a selection match, which left more time for self-play.
+
+\begin{table}[H]
+\centering\small
+\caption{Training by self-play.}
+\label{tab:training}
+\rowcolors{2}{rowlight}{white}
+\begin{tabularx}{\textwidth}{@{}L L@{}}
+\toprule
+\textbf{Item} & \textbf{Value}\\
+\midrule
+Generations and games & <<generations>> generations of 60 games, <<self_play_games>> games in total\\
+Duration & <<training_minutes>> minutes on 5 processor cores\\
+Self-play search & 100 simulations per move, Dirichlet noise at the root, first 10 plies drawn in proportion to the visits\\
+Learning & 200 steps per generation, batches of 128 positions, 8 board symmetries\\
+Policy loss, first to last generation & <<first_policy_loss>> to <<last_policy_loss>>\\
+Value loss, first to last generation & <<first_value_loss>> to <<last_value_loss>>\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A falling loss does not prove that a network plays better. The trained network was therefore matched against the same network before
+training, with 100 simulations per move. It won <<match:trained_vs_untrained_100sims>> of the points in
+<<games:trained_vs_untrained_100sims>> games, so training clearly worked.
+
+% =========================================================
+\chapter{Evaluation Protocol}
+\label{chap:protocol}
+
+\section{Fair Matches}
+\begin{itemize}
+  \item \textbf{Varied games.} Each game starts with 4 to 6 random moves. No two starting positions are equal or symmetric.
+  \item \textbf{Paired games.} Each opening is played twice with colours swapped, so an unbalanced opening favours nobody.
+  \item \textbf{Separate sets.} 100 openings are used for tuning and 200 others for final results. The settings of UCT and GRAVE were
+        fixed before the final matches.
+  \item \textbf{Uncertainty.} A draw counts 0.5. The 95\% intervals come from a bootstrap that resamples pairs of games, because the two
+        games of an opening are not independent. Elo ratings use the Bradley-Terry model~\cite{hunter}.
+  \item \textbf{Fair time.} Timed games run one at a time on the same laptop (Intel i5-11400H, no graphics card), and each algorithm uses
+        one core.
+  \item \textbf{Reproducibility.} Moves, seeds, settings, simulations, time and code version are saved for every match. Games with a time
+        limit cannot be replayed exactly, because their number of simulations depends on the computer.
+\end{itemize}
+
+In this report, every match result is the win rate of the first algorithm, followed by its 95\% interval in brackets. An interval that
+contains 50\% means that no difference was detected, not that the two algorithms are equal.
+
+\section{Tuning}
+Settings were tuned with 200 simulations per move and 200 games per value. UCT played UCT with $c = 1.4$ (\cref{tab:tunec}). GRAVE then
+played the best UCT, first to choose \emph{bias} with $\mathit{ref} = 50$, then to choose \emph{ref} (\cref{tab:tunegrave}).
+
+\begin{table}[H]
+\centering\small
+\caption{Tuning of UCT, against UCT with $c = 1.4$.}
+\label{tab:tunec}
+\renewcommand{\arraystretch}{1.05}
+<<tuning:step3/tune_c_>>
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Tuning of GRAVE, against UCT with $c = 0.7$.}
+\label{tab:tunegrave}
+\renewcommand{\arraystretch}{1.05}
+<<tuning:step3/tune_grave>>
+\end{table}
+
+The selected values are $c = 0.7$, $\mathit{ref} = 50$ and $\mathit{bias} = 10^{-5}$. The advantage of $c = 0.7$ is probably
+overestimated, since the best of several noisy results is often partly lucky. Most differences between GRAVE settings are too small to be
+separated with 200 games.
+
+\section{Errors Found in the Code}
+Two errors in the initial code would have made the results wrong.
+\begin{itemize}
+  \item \textbf{Swapped winner.} The match code assumed that the first player is to move when the game ends. This is false after an odd number
+        of passes, which happened in <<odd_games>> of the 200 games of our first check.
+  \item \textbf{Reversed playouts.} UCT gave the result of a playout to the wrong player when the playout had an odd number of plies. We looked
+        for an error because GRAVE won <<invalid_grave>> of the points against this UCT. All tuning was then done again with the corrected code.
+\end{itemize}
+Both corrections are covered by automated tests that fail on the old code.
+
+% =========================================================
+\chapter{Results}
+\label{chap:results}
+
+\section{Q1 -- Playing Strength}
+\question{How much stronger is PUCT than UCT and GRAVE, with equal simulations and with equal time?}{\PARTIAL}
+
+\begin{figure}[H]
+\centering
+<<match_figure>>
+\caption{Win rate of the first algorithm in the final matches, with 95\% intervals. The dark line marks equal strength.}
+\label{fig:matches}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Final matches (first algorithm against second). The Elo gap is computed from the win rate.}
+\label{tab:matches}
+<<final_table>>
+\end{table}
+
+\paragraph{PUCT with equal simulations} With 200 simulations per move, PUCT is far stronger than both other algorithms. It won
+<<match:final_puct_vs_uct_200sims>> against UCT and <<match:final_puct_vs_grave_200sims>> against GRAVE.
+
+\paragraph{PUCT with equal time} The network makes a simulation slower: in the match against UCT with 200 simulations, PUCT took <<slowdown>> times
+as long per move. Its advantage remains with 0.1~s per move, where it won <<match:final_puct_vs_uct_0.1s>> against UCT and
+<<match:final_puct_vs_grave_0.1s>> against GRAVE.
+
+\paragraph{GRAVE against UCT} No difference was detected with 50 simulations. With more simulations GRAVE is clearly weaker: it won
+<<match:final_grave_vs_uct_200sims>> with 200 simulations and <<match:final_grave_vs_uct_800sims>> with 800. With 0.1~s per move no
+difference was detected.
+
+\begin{table}[H]
+\centering\small
+\caption{Elo ratings fitted on the three matches of each budget, with UCT at 0.}
+\label{tab:elo}
+<<elo_table>>
+\end{table}
+
+\Needspace{14\baselineskip}
+\section{Q2 -- Decisions in Solved Endgames}
+\question{How often does each algorithm keep the best possible outcome in solved endgames?}{\FULL}
+
+An exact alpha-beta solver, checked against brute force, gave the result of every move in 200 positions with 8 to 12 empty squares. These
+positions come from random games, and only those where some moves are best and others are not were kept. A decision is correct if it keeps
+the best possible outcome: win, draw or loss. A random move is correct in <<chance>> of cases.
+
+\begin{figure}[H]
+\centering
+<<endgame_figure>>
+\caption{Share of the 200 endgames where the chosen move keeps the best outcome, with 95\% intervals.}
+\label{fig:endgames}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Share of correct decisions in the 200 endgames [95\% interval].}
+\label{tab:endgames}
+<<endgame_table>>
+\end{table}
+
+\begin{itemize}
+  \item \textbf{PUCT is best with few simulations.} With 50 simulations it is ahead of UCT by <<paired:PUCT/UCT/50>>. Learned knowledge helps
+        most when there is little time to search.
+  \item \textbf{UCT catches up.} The gap to PUCT is <<paired:PUCT/UCT/200>> with 200 simulations, a borderline result, and
+        <<paired:PUCT/UCT/800>> with 800, where no difference is detected.
+  \item \textbf{GRAVE stops improving.} No difference from UCT is detected with 50 simulations, but with 800 it is behind UCT by <<paired:UCT/GRAVE/800>>.
+\end{itemize}
+
+\section{Q3 -- Decreasing Exploration Constant}
+\question{Does an exploration constant that decreases during the game beat a tuned fixed one?}{\PARTIAL}
+
+This question was studied only for UCT, with 200 simulations. If $t$ discs have been placed since the start of the game, the constant is
+\[ c(t) = c_{\mathrm{start}} - (c_{\mathrm{start}} - c_{\mathrm{end}})\,\frac{t}{32}. \]
+It depends on the position to play and stays the same during one search. Four pairs were tested against the best fixed constant, $c = 0.7$, on
+the tuning openings.
+
+\begin{table}[H]
+\centering\small
+\caption{Tuning of the decreasing constant, against the fixed constant $c = 0.7$.}
+\label{tab:adaptive}
+<<tuning:step7/tune_c_>>
+\end{table}
+
+The best pair, from 0.7 to 0.2, then played <<games:final_c_0.7_to_0.2_vs_0.7>> games on the final openings and won
+<<match:final_c_0.7_to_0.2_vs_0.7>>. The interval contains 50\%, so \textbf{no advantage was detected}. A small advantage remains possible, but it
+would take many more games to detect it.
+
+% =========================================================
+\chapter{Discussion}
+\label{chap:discussion}
+
+\section{Interpretation}
+\paragraph{Value of learned knowledge} In this setting, a small network trained in <<training_minutes>> minutes on a laptop is worth far more
+than the time it costs. The Elo advantage of PUCT over UCT is about the same with equal simulations and with equal time (\cref{tab:elo}), so
+the cost of the network does not cancel its benefit. The endgames suggest where the benefit comes from. When the search is too short to see the end of the game,
+the network makes up for it. With 800 simulations UCT makes about as many correct decisions without any learning.
+
+\paragraph{What is not separated} PUCT differs from UCT in two ways: the network suggests moves, and it evaluates positions instead of random
+playouts. The experiments measure both effects together and cannot tell which one matters more.
+
+\paragraph{GRAVE} Its weakness against UCT was unexpected. Two explanations are plausible, but were not tested in full games. First, the
+formula has no exploration term, so a good move that starts badly can be abandoned; this would fit its lack of progress in the endgames. Second,
+AMAF assumes that a move has a similar value now or later, whereas in Othello the discs flipped by a move depend on when it is played.
+
+\Needspace{20\baselineskip}
+\section{Limitations}
+\begin{orangebox}
+\paragraph{Reduced budgets} PUCT was tested with one simulation budget (200) and one time budget (0.1~s). Its timed matches have 200 games
+instead of 400, so their intervals are wider. Longer times were not tested.
+
+\paragraph{Unequal tuning} UCT and GRAVE were tuned only with 200 simulations, and $c_{\mathrm{puct}}$ was not tuned.
+
+\paragraph{One network} A single small network was trained once, for less than an hour. Another run could give a stronger or weaker network.
+
+\paragraph{Endgame positions} They come from random games, and may differ from the endgames reached by good players.
+
+\paragraph{Decreasing constant} It was not tested for PUCT, and only four pairs were tried.
+\end{orangebox}
+
+% =========================================================
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+In 6x6 Othello, learned knowledge adds a great deal to Monte Carlo search. A small network trained by self-play for less than an hour makes PUCT
+much stronger than tuned versions of UCT and GRAVE, both with equal simulations and with 0.1~s per move. In solved endgames the advantage is clear with 50
+simulations and is no longer detected against UCT with 800. GRAVE did not improve on UCT at any budget, and a decreasing exploration constant gave UCT no detectable advantage.
+
+The project also showed how much the evaluation itself matters. An error in UCT first made GRAVE look far superior, and the conclusion was
+reversed once it was corrected.
+
+The next steps would be to test PUCT with longer times, to separate the effect of the move suggestions from that of the position values,
+and to add an exploration term to GRAVE to see whether it explains its weakness.
+
+The code, the tests and all raw results are available online:\\
+\url{https://github.com/AmeniBenYoussef1/othello-mcts-study}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\small
+\bibitem{uct} L.~Kocsis and C.~Szepesvári, Bandit based Monte-Carlo planning, \emph{European Conference on Machine Learning}, 2006.
+\bibitem{rave} S.~Gelly and D.~Silver, Monte-Carlo tree search and rapid action value estimation in computer Go, \emph{Artificial Intelligence}, 175(11), 2011.
+\bibitem{grave} T.~Cazenave, Generalized rapid action value estimation, \emph{International Joint Conference on Artificial Intelligence}, 2015.
+\bibitem{alphazero} D.~Silver et al., A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play, \emph{Science}, 362(6419), 2018.
+\bibitem{hunter} D.~R.~Hunter, MM algorithms for generalized Bradley-Terry models, \emph{The Annals of Statistics}, 32(1), 2004.
+\end{thebibliography}
+
+\end{document}

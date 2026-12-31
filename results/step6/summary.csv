@@ -1,0 +1,11 @@
+agent,n_simulations,positions,optimal_share,ci_low,ci_high,settings,commit
+Random,,200,0.4714,0.4356,0.5059,,df3685a014ed646ad82db9257ed660d63d62fc8c
+UCT,50,200,0.775,0.72,0.83,"{""c"": 0.7, ""type"": ""UCT""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+GRAVE,50,200,0.785,0.725,0.84,"{""bias"": 1e-05, ""ref"": 50, ""type"": ""GRAVE""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+PUCT,50,200,0.92,0.88,0.955,"{""c_puct"": 1.5, ""checkpoint"": ""checkpoint_strong.pt"", ""type"": ""PUCT""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+UCT,200,200,0.89,0.845,0.93,"{""c"": 0.7, ""type"": ""UCT""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+GRAVE,200,200,0.875,0.83,0.92,"{""bias"": 1e-05, ""ref"": 50, ""type"": ""GRAVE""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+PUCT,200,200,0.935,0.9,0.965,"{""c_puct"": 1.5, ""checkpoint"": ""checkpoint_strong.pt"", ""type"": ""PUCT""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+UCT,800,200,0.975,0.95,0.995,"{""c"": 0.7, ""type"": ""UCT""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+GRAVE,800,200,0.89,0.845,0.93,"{""bias"": 1e-05, ""ref"": 50, ""type"": ""GRAVE""}",df3685a014ed646ad82db9257ed660d63d62fc8c
+PUCT,800,200,0.985,0.965,1.0,"{""c_puct"": 1.5, ""checkpoint"": ""checkpoint_strong.pt"", ""type"": ""PUCT""}",df3685a014ed646ad82db9257ed660d63d62fc8c

@@ -1,4 +1,4 @@
-# Cahier des charges
+# Project specification
 
 **Title:** How much does learned knowledge add to Monte Carlo search in 6x6 Othello?
 **Course:** Monte Carlo Search and Games, Prof. Tristan Cazenave

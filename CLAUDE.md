@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-Study of how much learned knowledge adds to Monte Carlo search in 6x6 Othello (UCT, GRAVE, PUCT). Full specification: `docs/CAHIER_DES_CHARGES.md`. Read it before starting.
+Study of how much learned knowledge adds to Monte Carlo search in 6x6 Othello (UCT, GRAVE, PUCT). Full specification: `docs/SPECIFICATION.md`. Read it before starting.
 
 ## Layout
 `engine/` rules (bitboards) · `agents/` · `model/` network · `selfplay/` · `eval/` · `demo/` · `tests/` · `results/` CSV (to create)
@@ -18,9 +18,9 @@ Study of how much learned knowledge adds to Monte Carlo search in 6x6 Othello (U
 
 ## Known problems to fix
 1. (Fixed in step 1) `eval/tournament.py`: every game started from the same position and the winner was swapped after an odd number of passes. The old results in README.md are invalid.
-2. `agents/neural_mcts_agent.py`: the root has 0 visits at the first selection, so priors are ignored there.
-3. `demo/app.py` loads `checkpoint_gen1.pt`, but long training saves `checkpoint_strong.pt`.
-4. `run_strong_training.py` does not save the replay buffer, so resuming starts empty.
+2. (Fixed) `agents/neural_mcts_agent.py`: the root has 0 visits at the first selection, so priors are ignored there.
+3. (Fixed) `demo/app.py` loads `checkpoint_gen1.pt`, but long training saves `checkpoint_strong.pt`.
+4. (Fixed) `run_strong_training.py` does not save the replay buffer, so resuming starts empty.
 
 ## Working rules
 - Do one step of the specification at a time. Show a short plan, wait for my approval, then code.
