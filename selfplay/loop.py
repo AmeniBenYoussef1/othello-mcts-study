@@ -1,6 +1,8 @@
 import copy
+import random
 
 from agents.neural_mcts_agent import NeuralMCTSAgent
+from eval.openings import generate_openings
 from eval.tournament import play_match
 from model.train import train_on_buffer
 from selfplay.self_play import play_self_play_game
@@ -37,7 +39,8 @@ def run_generation(
 
     challenger_agent = NeuralMCTSAgent(game, challenger, n_simulations=eval_simulations, device=device)
     current_agent = NeuralMCTSAgent(game, current_net, n_simulations=eval_simulations, device=device)
-    result = play_match(game, challenger_agent, current_agent, n_games=eval_games)
+    openings = generate_openings(game, eval_games // 2, seed=random.getrandbits(32))  # two games each
+    result = play_match(game, challenger_agent, current_agent, openings)
 
     decided = result["wins_a"] + result["wins_b"]
     win_rate = result["wins_a"] / decided if decided else 0.5

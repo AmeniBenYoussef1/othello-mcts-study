@@ -28,6 +28,10 @@ manière d'AlphaZero.
 
 ## Résultats
 
+> **Résultats invalides.** Le tableau et la conclusion ci-dessous viennent de
+> l'ancienne évaluation : parties répétées et vainqueur parfois inversé quand
+> un joueur passait. Ils seront remplacés à la fin du projet.
+
 Comparaison round-robin + classement Elo de 5 configurations (plateau
 6x6, 1 génération d'entraînement) :
 

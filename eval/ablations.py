@@ -2,6 +2,7 @@ from model.network import OthelloNet
 from selfplay.replay_buffer import ReplayBuffer
 from selfplay.loop import run_generation
 from agents.neural_mcts_agent import NeuralMCTSAgent
+from eval.openings import generate_openings
 from eval.round_robin import run_round_robin
 
 DEFAULT_CONFIG = {
@@ -65,7 +66,7 @@ def make_agent(game, network, config, device="cpu"):
     )
 
 
-def run_ablation_study(game, variations, n_generations=1, n_eval_games=40, device="cpu", seed=None):
+def run_ablation_study(game, variations, n_generations=1, n_eval_games=40, device="cpu", seed=0):
     agents_by_name = {}
     train_histories = {}
     for name, overrides in variations.items():
@@ -74,5 +75,6 @@ def run_ablation_study(game, variations, n_generations=1, n_eval_games=40, devic
         agents_by_name[name] = make_agent(game, network, config, device=device)
         train_histories[name] = history
 
-    table, pairwise = run_round_robin(game, agents_by_name, n_games=n_eval_games, seed=seed)
+    openings = generate_openings(game, n_eval_games // 2, seed=seed)  # two games each
+    table, pairwise = run_round_robin(game, agents_by_name, openings, seed=seed)
     return table, pairwise, train_histories

@@ -4,28 +4,30 @@ from eval.tournament import play_match
 from eval.elo import fit_bradley_terry, bootstrap_winrate_ci
 
 
-def run_round_robin(game, agents_by_name, n_games=100, seed=None):
+def run_round_robin(game, agents_by_name, openings, seed=0):
     pairwise_results = {}
     names = list(agents_by_name.keys())
     for name_a, name_b in combinations(names, 2):
-        result = play_match(game, agents_by_name[name_a], agents_by_name[name_b], n_games=n_games)
+        result = play_match(game, agents_by_name[name_a], agents_by_name[name_b], openings, seed=seed)
         pairwise_results[(name_a, name_b)] = result
 
     ratings = fit_bradley_terry(pairwise_results)
 
-    aggregate = {name: {"wins": 0, "losses": 0, "draws": 0} for name in names}
+    aggregate = {name: {"wins": 0, "losses": 0, "draws": 0, "pair_scores": []} for name in names}
     for (name_a, name_b), result in pairwise_results.items():
         aggregate[name_a]["wins"] += result["wins_a"]
         aggregate[name_a]["losses"] += result["wins_b"]
         aggregate[name_a]["draws"] += result["draws"]
+        aggregate[name_a]["pair_scores"] += result["pair_scores"]
         aggregate[name_b]["wins"] += result["wins_b"]
         aggregate[name_b]["losses"] += result["wins_a"]
         aggregate[name_b]["draws"] += result["draws"]
+        aggregate[name_b]["pair_scores"] += [1 - s for s in result["pair_scores"]]
 
     table = []
     for name in names:
         agg = aggregate[name]
-        lo, hi = bootstrap_winrate_ci(agg["wins"], agg["losses"], agg["draws"], seed=seed)
+        lo, hi = bootstrap_winrate_ci(agg["pair_scores"], seed=seed)
         table.append({
             "name": name,
             "elo": ratings[name],

@@ -8,17 +8,18 @@ def elo_diff_from_winrate(win_rate, eps=1e-6):
     return 400 * math.log10(p / (1 - p))
 
 
-def bootstrap_winrate_ci(n_wins, n_losses, n_draws, n_resamples=2000, ci=0.95, seed=None):
+def bootstrap_winrate_ci(pair_scores, n_resamples=2000, ci=0.95, seed=None):
+    """Confidence interval of a win rate (draw = 0.5).
+
+    `pair_scores` holds one number per opening: the average score of its two
+    games. Whole pairs are resampled because the two games of an opening are
+    not independent.
+    """
     rng = random.Random(seed)
-    outcomes = [1.0] * n_wins + [0.0] * n_losses + [0.5] * n_draws
-    n = len(outcomes)
+    n = len(pair_scores)
     if n == 0:
         return (float("nan"), float("nan"))
-    samples = []
-    for _ in range(n_resamples):
-        resample_sum = sum(outcomes[rng.randrange(n)] for _ in range(n))
-        samples.append(resample_sum / n)
-    samples.sort()
+    samples = sorted(sum(rng.choices(pair_scores, k=n)) / n for _ in range(n_resamples))
     lo_idx = int((1 - ci) / 2 * n_resamples)
     hi_idx = int((1 + ci) / 2 * n_resamples) - 1
     return samples[lo_idx], samples[hi_idx]

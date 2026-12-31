@@ -20,6 +20,9 @@ class MCTSAgent:
         self.c = c
         self.rng = random.Random(seed)
 
+    def reseed(self, seed):
+        self.rng = random.Random(seed)
+
     def choose_move(self, game, state):
         root = _Node(state)
         root.untried_moves = self._moves_or_pass(state)

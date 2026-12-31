@@ -2,8 +2,8 @@
 
 | Step | Work | Status |
 |---|---|---|
-| 0 | Set up repository, run existing tests | Tests pass (32 of 32) |
-| 1 | Fair evaluation with paired openings | To do |
+| 0 | Set up repository, run existing tests | Done (32 tests passed) |
+| 1 | Fair evaluation with paired openings | Done (45 tests pass) |
 | 2 | Simulation and time budgets | To do |
 | 3 | GRAVE | To do |
 | 4 | Fix known bugs, train the network | To do |
@@ -19,9 +19,16 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 ## Commands
 - Install: `pip install -r requirements.txt`
 - Tests: `pytest tests/ -v`
+- Opening sets: `python run_make_openings.py` writes `results/openings_final.csv` (200) and `results/openings_tuning.csv` (100)
+- Step 1 check: `python run_fairness_check.py` writes `results/step1_fairness_check.csv`
 
-## Problems found in step 0, not fixed yet
-- `eval/tournament.py` assumes the first player is to move at the end of the game. This is false when a game contains an odd number of passes, so the winner is then swapped. Planned for step 1.
-- `selfplay/loop.py` uses the same match code to decide whether a new network is kept, so that decision is unreliable too.
+## Step 1: fair evaluation
+- The winner is now correct when a game contains passes.
+- Every opening is played twice with colours swapped, and each game has its own saved seed.
+- The 95% interval resamples opening pairs.
+- Check, Minimax depth 2 against Positional: 2 different games out of 200 without openings, 198 with the tuning openings.
+
+## Known problems, not fixed yet
+- `checkpoint_gen1.pt` was selected with the old, wrong match code. It will be replaced in step 4.
 - `demo/app.py`: when the AI has to pass, it plays the human's move instead. Planned for step 8.
 - `demo/app.py`: Gradio 6 expects `css` in `launch()`, not in `Blocks()`. Planned for step 8.

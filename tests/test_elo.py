@@ -5,6 +5,7 @@ evaluate agents. No torch needed: uses only the reference agents.
 from engine.othello import Othello
 from agents import RandomAgent, GreedyAgent, MinimaxAgent
 from eval.elo import elo_diff_from_winrate, bootstrap_winrate_ci, fit_bradley_terry
+from eval.openings import generate_openings
 from eval.round_robin import run_round_robin
 
 
@@ -18,14 +19,14 @@ def test_elo_diff_positive_above_fifty_percent():
 
 
 def test_bootstrap_ci_contains_observed_winrate():
-    lo, hi = bootstrap_winrate_ci(n_wins=70, n_losses=30, n_draws=0, seed=0)
+    lo, hi = bootstrap_winrate_ci([1.0] * 70 + [0.0] * 30, seed=0)
     assert lo <= 0.7 <= hi
     assert lo < hi
 
 
 def test_bootstrap_ci_narrows_with_more_games():
-    lo_small, hi_small = bootstrap_winrate_ci(7, 3, 0, seed=0)
-    lo_big, hi_big = bootstrap_winrate_ci(700, 300, 0, seed=0)
+    lo_small, hi_small = bootstrap_winrate_ci([1.0] * 7 + [0.0] * 3, seed=0)
+    lo_big, hi_big = bootstrap_winrate_ci([1.0] * 700 + [0.0] * 300, seed=0)
     assert (hi_big - lo_big) < (hi_small - lo_small)
 
 
@@ -49,7 +50,7 @@ def test_round_robin_produces_a_sorted_table():
         "Greedy": GreedyAgent(),
         "Minimax": MinimaxAgent(game, depth=2),
     }
-    table, pairwise = run_round_robin(game, agents, n_games=6, seed=0)
+    table, pairwise = run_round_robin(game, agents, generate_openings(game, 3, seed=0), seed=0)
     assert len(table) == 3
     elos = [row["elo"] for row in table]
     assert elos == sorted(elos, reverse=True)

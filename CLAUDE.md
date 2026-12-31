@@ -17,7 +17,7 @@ Study of how much learned knowledge adds to Monte Carlo search in 6x6 Othello (U
 - Seed every random generator used in experiments.
 
 ## Known problems to fix
-1. `eval/tournament.py`: every game starts from the same position, so deterministic agents repeat the same games. The old results in README.md are invalid.
+1. (Fixed in step 1) `eval/tournament.py`: every game started from the same position and the winner was swapped after an odd number of passes. The old results in README.md are invalid.
 2. `agents/neural_mcts_agent.py`: the root has 0 visits at the first selection, so priors are ignored there.
 3. `demo/app.py` loads `checkpoint_gen1.pt`, but long training saves `checkpoint_strong.pt`.
 4. `run_strong_training.py` does not save the replay buffer, so resuming starts empty.
