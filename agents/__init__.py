@@ -3,6 +3,7 @@ from agents.greedy_agent import GreedyAgent
 from agents.positional_agent import PositionalAgent
 from agents.minimax_agent import MinimaxAgent
 from agents.mcts_agent import MCTSAgent
+from agents.grave_agent import GraveAgent
 
 __all__ = [
     "RandomAgent",
@@ -10,4 +11,5 @@ __all__ = [
     "PositionalAgent",
     "MinimaxAgent",
     "MCTSAgent",
+    "GraveAgent",
 ]

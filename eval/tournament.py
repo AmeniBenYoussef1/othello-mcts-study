@@ -73,43 +73,42 @@ def _reseed(agent, seed):
         agent.reseed(seed)
 
 
-def play_match(game, agent_a, agent_b, openings, seed=0):
-    """Play every opening twice, swapping colours between the two games.
+def play_opening(game, agent_a, agent_b, opening_id, opening, seed=0):
+    """Play one opening twice, swapping colours. Return one row per game.
 
-    `agent_a` and `agent_b` must be two separate objects. Each game has its
-    own seed, so it can be replayed without playing the previous ones.
-
-    Games are played one after the other. Never run several matches at the
-    same time when agents have a time limit: they would slow each other down.
+    The seed of a game depends only on (seed, opening_id, colour), so the
+    game is the same whatever was played before and in whichever process.
     """
     rows = []
-    for opening_id, opening in enumerate(openings):
-        for a_plays_first in (True, False):
-            game_seed = random.Random(f"{seed}-{opening_id}-{a_plays_first}").getrandbits(32)
-            _reseed(agent_a, 2 * game_seed)
-            _reseed(agent_b, 2 * game_seed + 1)
+    for a_plays_first in (True, False):
+        game_seed = random.Random(f"{seed}-{opening_id}-{a_plays_first}").getrandbits(32)
+        _reseed(agent_a, 2 * game_seed)
+        _reseed(agent_b, 2 * game_seed + 1)
 
-            a, b = _Recorder(agent_a), _Recorder(agent_b)
-            if a_plays_first:
-                discs_a, discs_b, moves = play_game(game, a, b, opening)
-            else:
-                discs_b, discs_a, moves = play_game(game, b, a, opening)
+        a, b = _Recorder(agent_a), _Recorder(agent_b)
+        if a_plays_first:
+            discs_a, discs_b, moves = play_game(game, a, b, opening)
+        else:
+            discs_b, discs_a, moves = play_game(game, b, a, opening)
 
-            score_a = 0.5 if discs_a == discs_b else float(discs_a > discs_b)
-            rows.append({
-                "opening_id": opening_id,
-                "opening": " ".join(map(str, opening)),
-                "a_plays_first": a_plays_first,
-                "seed": game_seed,
-                "moves": " ".join(map(str, moves)),
-                "discs_a": discs_a,
-                "discs_b": discs_b,
-                "score_a": score_a,
-                **a.columns("a"),
-                **b.columns("b"),
-            })
+        rows.append({
+            "opening_id": opening_id,
+            "opening": " ".join(map(str, opening)),
+            "a_plays_first": a_plays_first,
+            "seed": game_seed,
+            "moves": " ".join(map(str, moves)),
+            "discs_a": discs_a,
+            "discs_b": discs_b,
+            "score_a": 0.5 if discs_a == discs_b else float(discs_a > discs_b),
+            **a.columns("a"),
+            **b.columns("b"),
+        })
+    return rows
 
-    scores = [row["score_a"] for row in rows]
+
+def summarise(rows):
+    """Totals of a match. The two games of an opening must be neighbours."""
+    scores = [float(row["score_a"]) for row in rows]
     return {
         "wins_a": scores.count(1.0),
         "wins_b": scores.count(0.0),
@@ -119,6 +118,19 @@ def play_match(game, agent_a, agent_b, openings, seed=0):
         "pair_scores": [(scores[i] + scores[i + 1]) / 2 for i in range(0, len(scores), 2)],
         "games": rows,
     }
+
+
+def play_match(game, agent_a, agent_b, openings, seed=0):
+    """Play every opening twice, one game after the other.
+
+    `agent_a` and `agent_b` must be two separate objects. Never run several
+    matches at the same time when agents have a time limit: they would slow
+    each other down.
+    """
+    rows = []
+    for opening_id, opening in enumerate(openings):
+        rows += play_opening(game, agent_a, agent_b, opening_id, opening, seed)
+    return summarise(rows)
 
 
 def save_games(pairwise_results, path):

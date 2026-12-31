@@ -5,7 +5,7 @@
 | 0 | Set up repository, run existing tests | Done (32 tests passed) |
 | 1 | Fair evaluation with paired openings | Done (45 tests pass) |
 | 2 | Simulation and time budgets | Done (69 tests pass) |
-| 3 | GRAVE | To do |
+| 3 | GRAVE | In progress: code done (88 tests pass), runs not started |
 | 4 | Fix known bugs, train the network | To do |
 | 5 | PUCT in the tournament | To do |
 | 6 | Endgame solver and decision quality | To do |
@@ -22,6 +22,8 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 - Opening sets: `python run_make_openings.py` writes `results/openings_final.csv` (200) and `results/openings_tuning.csv` (100)
 - Step 1 check: `python run_fairness_check.py` writes `results/step1_fairness_check.csv`
 - Step 2 speed: `python run_speed_test.py` writes `results/step2_speed.csv` (about one minute, run it alone)
+- Step 3 tuning: `python run_step3.py tune`, then commit `results/step3/settings.json`
+- Step 3 comparison: `python run_step3.py final`
 
 ## Step 1: fair evaluation
 - The winner is now correct when a game contains passes.
@@ -37,6 +39,14 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 - With a fixed budget, moves are identical to the code before this step.
 - Rule: timed matches never run several games in parallel, and torch uses one thread.
 - Games with a time limit cannot be replayed exactly, because the number of simulations depends on the computer.
+
+## Step 3: GRAVE
+- `agents/grave_agent.py`: GRAVE with the same budgets and reports as UCT.
+- `eval/experiment.py`: plays matches from settings, in several processes for fixed simulations only.
+- One CSV per match in `results/step3/games/`, with settings, seed and commit. `results/step3/summary.csv` is rebuilt from them.
+- A stopped run can be started again: finished matches are skipped, an unfinished match is replayed from its start.
+- Tuning stops if the best value is the smallest or largest tested.
+- The final comparison only starts when the code and the chosen settings are committed.
 
 ## Known problems, not fixed yet
 - `checkpoint_gen1.pt` was selected with the old, wrong match code. It will be replaced in step 4.
