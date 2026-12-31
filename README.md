@@ -45,9 +45,21 @@ pytest tests/ -v               # run the tests
 python demo/app.py             # start the app, then open the link it prints
 ```
 
-The app has three tabs: **Play** (play against the algorithm of your choice),
-**Inside the AI** (visits and value of each move) and **Results** (read from
-the CSV files).
+## The app
+
+The app has three tabs.
+
+**Play**: play against the algorithm of your choice.
+
+<img src="docs/images/app_play.png" width="600" alt="Play tab: the board after the first move of the player and the answer of PUCT">
+
+**Inside the AI**: the visits and value of each move in the last search.
+
+<img src="docs/images/app_inside.png" width="600" alt="Inside the AI tab: table of the moves studied by PUCT">
+
+**Results**: the final matches and the endgames, read from the CSV files.
+
+<img src="docs/images/app_results.png" width="600" alt="Results tab: bar chart of the win rate in each final match">
 
 ## Reproducing the results
 
