@@ -16,12 +16,19 @@ class _Node:
 
 
 class MCTSAgent:
-    def __init__(self, game, n_simulations=None, c=1.4, seed=None, time_limit=None):
+    """UCT. If `c_end` is given, the exploration constant goes down from `c`
+    at the start of the game to `c_end` when the board is full. It depends on
+    the position to play and stays the same during one search.
+    """
+
+    def __init__(self, game, n_simulations=None, c=1.4, seed=None, time_limit=None, c_end=None):
         self.game = game
         self.budget = Budget(n_simulations, time_limit)
         self.last_simulations = 0
         self.last_time = 0.0
         self.c = c
+        self.c_end = c_end
+        self.current_c = c
         self.rng = random.Random(seed)
 
     def reseed(self, seed):
@@ -29,6 +36,7 @@ class MCTSAgent:
 
     def choose_move(self, game, state):
         self.budget.start()
+        self.current_c = self._constant(state)
         root = _Node(state)
         root.untried_moves = self._moves_or_pass(state)
         while self.budget.next_simulation():
@@ -36,9 +44,16 @@ class MCTSAgent:
             result = self._rollout(node.state)
             self._backpropagate(node, result)
         best_child = max(root.children.values(), key=lambda n: n.visits)
+        self.last_root = root  # shown by the app
         self.last_simulations = self.budget.simulations
         self.last_time = self.budget.elapsed()
         return best_child.move
+
+    def _constant(self, state):
+        if self.c_end is None:
+            return self.c
+        placed = self.game.popcount(state[0] | state[1]) - 4  # discs placed since the start
+        return self.c - (self.c - self.c_end) * placed / (self.game.num_squares - 4)
 
     def _moves_or_pass(self, state):
         moves = self.game.legal_move_squares(state)
@@ -65,7 +80,7 @@ class MCTSAgent:
 
         def uct(child):
             exploit = 1 - (child.wins / child.visits)
-            explore = self.c * math.sqrt(log_n / child.visits)
+            explore = self.current_c * math.sqrt(log_n / child.visits)
             return exploit + explore
 
         return max(node.children.values(), key=uct)

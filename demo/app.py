@@ -1,17 +1,23 @@
+"""OthelloZero app: play, look inside the search, and read the results."""
+
+import csv
+import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 import gradio as gr
+import pandas as pd
 
+from agents import GraveAgent, MCTSAgent
+from agents.neural_mcts_agent import NeuralMCTSAgent
 from engine.othello import Othello
 from model.checkpoint import load_checkpoint
-from agents.neural_mcts_agent import NeuralMCTSAgent
-from agents.minimax_agent import MinimaxAgent
 
 BOARD_SIZE = 6
-CHECKPOINT_PATH = os.environ.get("OTHELLOZERO_CHECKPOINT", "checkpoint_gen1.pt")
+CHECKPOINT_PATH = os.environ.get("OTHELLOZERO_CHECKPOINT", os.path.join(ROOT, "checkpoint_strong.pt"))
 
 BOARD_CSS = """
 .score-card {
@@ -47,15 +53,42 @@ BOARD_CSS = """
 """
 
 game = Othello(n=BOARD_SIZE)
+ALGORITHMS = ["UCT", "GRAVE"]
+if os.path.exists(CHECKPOINT_PATH):
+    ALGORITHMS.append("PUCT")
+MOVE_COLUMNS = ["Move", "Visits", "Share of visits", "Estimated win rate"]
 
-try:
-    network, _ = load_checkpoint(CHECKPOINT_PATH)
-    agent = NeuralMCTSAgent(game, network, n_simulations=200)
-    HAS_NETWORK = True
-except FileNotFoundError:
-    agent = MinimaxAgent(game, depth=4)
-    HAS_NETWORK = False
 
+def make_agent(algorithm, seconds):
+    if algorithm == "PUCT":
+        return NeuralMCTSAgent(game, load_checkpoint(CHECKPOINT_PATH)[0], time_limit=seconds)
+    with open(os.path.join(ROOT, "results", "step3", "settings.json")) as f:
+        settings = json.load(f)[algorithm]
+    options = {k: v for k, v in settings.items() if k != "type"}
+    return {"UCT": MCTSAgent, "GRAVE": GraveAgent}[algorithm](game, time_limit=seconds, **options)
+
+
+def square_name(sq):
+    return "pass" if sq == -1 else "ABCDEF"[sq % BOARD_SIZE] + str(sq // BOARD_SIZE + 1)
+
+
+def move_table(agent, algorithm):
+    """Visits and value of each move at the root of the last search."""
+    rows = []
+    for move, child in agent.last_root.children.items():
+        if not child.visits:
+            win_rate = None
+        elif algorithm == "PUCT":
+            win_rate = round((1 - child.q) / 2, 3)  # values go from -1 to 1
+        else:
+            win_rate = round(1 - child.wins / child.visits, 3)
+        rows.append([square_name(move), child.visits,
+                     round(child.visits / agent.last_simulations, 3), win_rate])
+    return sorted(rows, key=lambda row: -row[1])
+
+
+# --- Game ------------------------------------------------------------------ #
+# `ply` counts moves and passes: Black (the human) plays when it is even.
 
 def split_colors(state, ply):
     a, b, _ = state
@@ -70,7 +103,7 @@ def cell_content(state, ply, sq, last_black, last_white):
         label, classes = "⚫", classes + ["cell-black"]
     elif (white_bits >> sq) & 1:
         label, classes = "⚪", classes + ["cell-white"]
-    elif sq in game.legal_move_squares(state):
+    elif ply % 2 == 0 and sq in game.legal_move_squares(state):
         label, classes = "•", classes + ["cell-legal"]
     if sq == last_black:
         classes.append("cell-last-black")
@@ -89,114 +122,121 @@ def board_updates(state, ply, last_black, last_white):
 
 def score_text(state, ply):
     black_bits, white_bits = split_colors(state, ply)
-    return f"Noir\n{game.popcount(black_bits)}", f"Blanc\n{game.popcount(white_bits)}"
-
-
-def win_probability(state):
-    if not HAS_NETWORK or game.is_terminal(state):
-        return None
-    root = agent.search(state, add_noise=False)
-    return (root.q + 1) / 2
+    return f"Black (you): {game.popcount(black_bits)}", f"White (AI): {game.popcount(white_bits)}"
 
 
 def status_text(state, ply):
-    if game.is_terminal(state):
-        black_bits, white_bits = split_colors(state, ply)
-        black_count = game.popcount(black_bits)
-        white_count = game.popcount(white_bits)
-        if black_count > white_count:
-            return "Tu gagnes !"
-        if black_count < white_count:
-            return "L'IA gagne."
-        return "Egalite."
-    prob_human = win_probability(state)
-    if prob_human is None:
-        return "A toi de jouer (noir) -- clique une case en surbrillance."
-    prob_ai = 1 - prob_human
-    return f"A toi de jouer (noir). Probabilite de victoire IA : {prob_ai:.0%}"
+    if not game.is_terminal(state):
+        return "Your turn (Black): click a marked square."
+    black, white = (game.popcount(b) for b in split_colors(state, ply))
+    return "You win!" if black > white else "The AI wins." if black < white else "Draw."
 
 
-def advance_passes(state, ply):
-    while not game.is_terminal(state) and not game.legal_move_squares(state):
-        state = game.apply_pass(state)
+def advance_to_human(state, ply, agent):
+    """Play passes and AI moves until the human can move or the game ends.
+    Return the state, the ply and the last AI move (None if it did not play).
+    """
+    ai_move = None
+    while not game.is_terminal(state):
+        if not game.legal_moves(state):
+            state = game.apply_pass(state)
+        elif ply % 2 == 1:
+            ai_move = agent.choose_move(game, state)
+            state = game.apply_move(state, ai_move)
+        else:
+            break
         ply += 1
-    return state, ply
+    return state, ply, ai_move
 
 
-def ai_reply(state, ply):
-    if game.is_terminal(state):
-        return state, ply, None
-    if HAS_NETWORK:
-        move = agent.choose_move(game, state, temperature=0.0, add_noise=False)
-    else:
-        move = agent.choose_move(game, state)
-    state = game.apply_move(state, move)
-    ply += 1
-    state, ply = advance_passes(state, ply)
-    return state, ply, move
-
-
-def play(sq, state, ply, last_black, last_white):
+def play(sq, state, ply, last_black, last_white, algorithm, seconds, table, summary):
     if not game.is_terminal(state) and sq in game.legal_move_squares(state):
-        state = game.apply_move(state, sq)
-        ply += 1
-        state, ply = advance_passes(state, ply)
+        agent = make_agent(algorithm, seconds)
+        state, ply, ai_move = advance_to_human(game.apply_move(state, sq), ply + 1, agent)
         last_black = sq
-        state, ply, ai_move = ai_reply(state, ply)
         if ai_move is not None:
             last_white = ai_move
-    black_score, white_score = score_text(state, ply)
-    return (
-        state, ply, last_black, last_white,
-        *board_updates(state, ply, last_black, last_white),
-        status_text(state, ply), black_score, white_score,
-    )
+            table = move_table(agent, algorithm)
+            summary = (f"{algorithm} played **{square_name(ai_move)}** after "
+                       f"{agent.last_simulations} simulations in {agent.last_time:.2f} s.")
+    return (state, ply, last_black, last_white, *board_updates(state, ply, last_black, last_white),
+            status_text(state, ply), *score_text(state, ply), table, summary)
 
 
 def new_game():
-    state, ply = advance_passes(game.initial_state(), 0)
-    last_black, last_white = None, None
-    black_score, white_score = score_text(state, ply)
-    return (
-        state, ply, last_black, last_white,
-        *board_updates(state, ply, last_black, last_white),
-        status_text(state, ply), black_score, white_score,
-    )
+    state = game.initial_state()
+    return (state, 0, None, None, *board_updates(state, 0, None, None),
+            status_text(state, 0), *score_text(state, 0), [], NO_SEARCH)
 
 
-with gr.Blocks(title="OthelloZero", css=BOARD_CSS) as demo:
-    gr.Markdown("# OthelloZero")
-    initial_state, initial_ply = advance_passes(game.initial_state(), 0)
-    state = gr.State(initial_state)
-    ply_state = gr.State(initial_ply)
-    last_black_state = gr.State(None)
-    last_white_state = gr.State(None)
+# --- Results --------------------------------------------------------------- #
 
-    init_black_score, init_white_score = score_text(initial_state, initial_ply)
-    with gr.Row():
-        black_score = gr.Markdown(init_black_score, elem_classes=["score-card", "score-black"])
-        white_score = gr.Markdown(init_white_score, elem_classes=["score-card", "score-white"])
+def match_results():
+    """Final matches of steps 3 and 5, read from the CSV files."""
+    rows = []
+    for step in ("step3", "step5"):
+        path = os.path.join(ROOT, "results", step, "summary.csv")
+        if os.path.exists(path):
+            with open(path, newline="") as f:
+                rows += [r for r in csv.DictReader(f) if r["match"].startswith("final_")]
+    return pd.DataFrame([{
+        "Match (first against second)": r["match"][len("final_"):].replace("_", " "),
+        "Games": int(r["games"]), "Win rate": float(r["win_rate_a"]),
+        "95% low": float(r["ci_low"]), "95% high": float(r["ci_high"]),
+    } for r in rows], columns=["Match (first against second)", "Games", "Win rate", "95% low", "95% high"])
 
-    status = gr.Markdown(status_text(initial_state, initial_ply), elem_classes=["status-bar"])
 
-    buttons = []
-    for r in range(BOARD_SIZE):
-        with gr.Row(elem_classes=["board-row"]):
-            for c in range(BOARD_SIZE):
-                sq = r * BOARD_SIZE + c
-                label, classes = cell_content(initial_state, initial_ply, sq, None, None)
-                buttons.append(gr.Button(label, elem_classes=classes))
+def endgame_results():
+    columns = ["Algorithm", "Simulations", "Best move kept", "95% low", "95% high"]
+    path = os.path.join(ROOT, "results", "step6", "summary.csv")
+    if not os.path.exists(path):
+        return pd.DataFrame(columns=columns)
+    with open(path, newline="") as f:
+        return pd.DataFrame([[r["agent"], r["n_simulations"] or "-", float(r["optimal_share"]),
+                              float(r["ci_low"]), float(r["ci_high"])] for r in csv.DictReader(f)], columns=columns)
 
-    reset_btn = gr.Button("Nouvelle partie")
 
-    outputs = [
-        state, ply_state, last_black_state, last_white_state,
-        *buttons, status, black_score, white_score,
-    ]
-    inputs_common = [state, ply_state, last_black_state, last_white_state]
-    for sq, btn in enumerate(buttons):
-        btn.click(lambda s, p, lb, lw, sq=sq: play(sq, s, p, lb, lw), inputs=inputs_common, outputs=outputs)
-    reset_btn.click(new_game, inputs=[], outputs=outputs)
+NO_SEARCH = "Play a move first: this tab shows the last search of the AI."
+
+with gr.Blocks(title="OthelloZero") as demo:
+    gr.Markdown("# OthelloZero: Monte Carlo search in 6x6 Othello")
+    start = game.initial_state()
+    state, ply_state = gr.State(start), gr.State(0)
+    last_black_state, last_white_state = gr.State(None), gr.State(None)
+
+    with gr.Tab("Play"):
+        with gr.Row():
+            algorithm = gr.Dropdown(ALGORITHMS, value=ALGORITHMS[-1], label="Algorithm")
+            seconds = gr.Slider(0.1, 5, value=0.5, step=0.1, label="Thinking time (seconds)")
+        with gr.Row():
+            black_score = gr.Markdown(score_text(start, 0)[0], elem_classes=["score-card", "score-black"])
+            white_score = gr.Markdown(score_text(start, 0)[1], elem_classes=["score-card", "score-white"])
+        status = gr.Markdown(status_text(start, 0), elem_classes=["status-bar"])
+        buttons = []
+        for r in range(BOARD_SIZE):
+            with gr.Row(elem_classes=["board-row"]):
+                for c in range(BOARD_SIZE):
+                    label, classes = cell_content(start, 0, r * BOARD_SIZE + c, None, None)
+                    buttons.append(gr.Button(label, elem_classes=classes))
+        reset = gr.Button("New game")
+
+    with gr.Tab("Inside the AI"):
+        search_summary = gr.Markdown(NO_SEARCH)
+        search_table = gr.Dataframe(headers=MOVE_COLUMNS, value=[], interactive=False)
+
+    with gr.Tab("Results"):
+        gr.Markdown("Win rate of the first algorithm (a draw counts 0.5). 0.5 means equal strength.")
+        gr.BarPlot(match_results(), x="Match (first against second)", y="Win rate", y_lim=[0, 1])
+        gr.Dataframe(match_results(), interactive=False)
+        gr.Markdown("Share of solved endgames where the chosen move keeps the best outcome.")
+        gr.Dataframe(endgame_results(), interactive=False)
+
+    outputs = [state, ply_state, last_black_state, last_white_state, *buttons,
+               status, black_score, white_score, search_table, search_summary]
+    inputs = [state, ply_state, last_black_state, last_white_state, algorithm, seconds, search_table, search_summary]
+    for sq, button in enumerate(buttons):
+        button.click(lambda *args, sq=sq: play(sq, *args), inputs=inputs, outputs=outputs)
+    reset.click(new_game, outputs=outputs)
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(css=BOARD_CSS)

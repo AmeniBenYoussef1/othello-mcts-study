@@ -53,6 +53,7 @@ class GraveAgent:
             path, played = self._descend(root)
             score_0 = self._rollout(path[-1], played)
             self._backpropagate(path, played, score_0)
+        self.last_root = root  # shown by the app
         self.last_simulations = self.budget.simulations
         self.last_time = self.budget.elapsed()
         return root

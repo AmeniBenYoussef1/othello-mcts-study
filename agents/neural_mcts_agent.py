@@ -58,6 +58,7 @@ class NeuralMCTSAgent:
             else:
                 value = self._expand(node)
             self._backpropagate(path, value)
+        self.last_root = root  # shown by the app
         self.last_simulations = self.budget.simulations
         self.last_time = self.budget.elapsed()
         return root
