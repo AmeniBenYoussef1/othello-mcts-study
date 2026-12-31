@@ -4,7 +4,37 @@ import random
 CSV_FIELDS = [
     "agent_a", "agent_b", "opening_id", "opening", "a_plays_first",
     "seed", "moves", "discs_a", "discs_b", "score_a",
+    "searches_a", "simulations_a", "time_a",
+    "searches_b", "simulations_b", "time_b",
 ]
+
+
+class _Recorder:
+    """Pass moves through to an agent and add up what its searches used."""
+
+    def __init__(self, agent):
+        self.agent = agent
+        self.searches = 0
+        self.simulations = 0
+        self.time = 0.0
+
+    def choose_move(self, game, state):
+        move = self.agent.choose_move(game, state)
+        if hasattr(self.agent, "last_simulations"):
+            self.searches += 1
+            self.simulations += self.agent.last_simulations
+            self.time += self.agent.last_time
+        return move
+
+    def columns(self, side):
+        """CSV columns, left empty for agents that do not search."""
+        if not hasattr(self.agent, "last_simulations"):
+            return {f"searches_{side}": "", f"simulations_{side}": "", f"time_{side}": ""}
+        return {
+            f"searches_{side}": self.searches,
+            f"simulations_{side}": self.simulations,
+            f"time_{side}": round(self.time, 6),
+        }
 
 
 def play_game(game, first_agent, second_agent, opening=()):
@@ -48,6 +78,9 @@ def play_match(game, agent_a, agent_b, openings, seed=0):
 
     `agent_a` and `agent_b` must be two separate objects. Each game has its
     own seed, so it can be replayed without playing the previous ones.
+
+    Games are played one after the other. Never run several matches at the
+    same time when agents have a time limit: they would slow each other down.
     """
     rows = []
     for opening_id, opening in enumerate(openings):
@@ -56,10 +89,11 @@ def play_match(game, agent_a, agent_b, openings, seed=0):
             _reseed(agent_a, 2 * game_seed)
             _reseed(agent_b, 2 * game_seed + 1)
 
+            a, b = _Recorder(agent_a), _Recorder(agent_b)
             if a_plays_first:
-                discs_a, discs_b, moves = play_game(game, agent_a, agent_b, opening)
+                discs_a, discs_b, moves = play_game(game, a, b, opening)
             else:
-                discs_b, discs_a, moves = play_game(game, agent_b, agent_a, opening)
+                discs_b, discs_a, moves = play_game(game, b, a, opening)
 
             score_a = 0.5 if discs_a == discs_b else float(discs_a > discs_b)
             rows.append({
@@ -71,6 +105,8 @@ def play_match(game, agent_a, agent_b, openings, seed=0):
                 "discs_a": discs_a,
                 "discs_b": discs_b,
                 "score_a": score_a,
+                **a.columns("a"),
+                **b.columns("b"),
             })
 
     scores = [row["score_a"] for row in rows]

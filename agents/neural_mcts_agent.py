@@ -3,6 +3,7 @@ import math
 import numpy as np
 import torch
 
+from agents.budget import Budget
 from model.encode import encode_state
 
 
@@ -23,20 +24,23 @@ class _Node:
 
 
 class NeuralMCTSAgent:
-    def __init__(self, game, network, n_simulations=200, c_puct=1.5,
-                 dirichlet_alpha=0.3, dirichlet_eps=0.25, device="cpu"):
+    def __init__(self, game, network, n_simulations=None, c_puct=1.5,
+                 dirichlet_alpha=0.3, dirichlet_eps=0.25, device="cpu", time_limit=None):
         self.game = game
         self.network = network.to(device).eval()
-        self.n_simulations = n_simulations
+        self.budget = Budget(n_simulations, time_limit)
+        self.last_simulations = 0
+        self.last_time = 0.0
         self.c_puct = c_puct
         self.dirichlet_alpha = dirichlet_alpha
         self.dirichlet_eps = dirichlet_eps
         self.device = device
 
     def search(self, state, add_noise=False):
+        self.budget.start()  # before the root expansion, which calls the network
         root = _Node(state)
         self._expand(root, add_noise=add_noise)
-        for _ in range(self.n_simulations):
+        while self.budget.next_simulation():
             node = root
             path = [node]
             while node.expanded and node.children:
@@ -47,17 +51,22 @@ class NeuralMCTSAgent:
             else:
                 value = self._expand(node)
             self._backpropagate(path, value)
+        self.last_simulations = self.budget.simulations
+        self.last_time = self.budget.elapsed()
         return root
 
     def choose_move(self, game, state, temperature=0.0, add_noise=False):
         root = self.search(state, add_noise=add_noise)
         visit_counts = {move: child.visits for move, child in root.children.items()}
         if temperature <= 0:
-            return max(visit_counts, key=visit_counts.get)
-        moves = list(visit_counts.keys())
-        weights = np.array([v ** (1.0 / temperature) for v in visit_counts.values()], dtype=np.float64)
-        weights /= weights.sum()
-        return np.random.choice(moves, p=weights)
+            move = max(visit_counts, key=visit_counts.get)
+        else:
+            moves = list(visit_counts.keys())
+            weights = np.array([v ** (1.0 / temperature) for v in visit_counts.values()], dtype=np.float64)
+            weights /= weights.sum()
+            move = np.random.choice(moves, p=weights)
+        self.last_time = self.budget.elapsed()  # include the choice of the move
+        return move
 
     def _evaluate(self, state):
         planes = encode_state(self.game, state)

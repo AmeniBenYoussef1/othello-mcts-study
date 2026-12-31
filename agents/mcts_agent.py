@@ -1,6 +1,8 @@
 import math
 import random
 
+from agents.budget import Budget
+
 
 class _Node:
     def __init__(self, state, parent=None, move=None):
@@ -14,9 +16,11 @@ class _Node:
 
 
 class MCTSAgent:
-    def __init__(self, game, n_simulations=200, c=1.4, seed=None):
+    def __init__(self, game, n_simulations=None, c=1.4, seed=None, time_limit=None):
         self.game = game
-        self.n_simulations = n_simulations
+        self.budget = Budget(n_simulations, time_limit)
+        self.last_simulations = 0
+        self.last_time = 0.0
         self.c = c
         self.rng = random.Random(seed)
 
@@ -24,13 +28,16 @@ class MCTSAgent:
         self.rng = random.Random(seed)
 
     def choose_move(self, game, state):
+        self.budget.start()
         root = _Node(state)
         root.untried_moves = self._moves_or_pass(state)
-        for _ in range(self.n_simulations):
+        while self.budget.next_simulation():
             node = self._select(root)
             result = self._rollout(node.state)
             self._backpropagate(node, result)
         best_child = max(root.children.values(), key=lambda n: n.visits)
+        self.last_simulations = self.budget.simulations
+        self.last_time = self.budget.elapsed()
         return best_child.move
 
     def _moves_or_pass(self, state):
