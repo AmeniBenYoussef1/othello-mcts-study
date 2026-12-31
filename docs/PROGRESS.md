@@ -68,6 +68,7 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 - The solver matches a brute-force search in the tests. It is used on 200 endgames.
 - A decreasing constant showed no detectable advantage for UCT.
 - App: it passes correctly when the AI has no move, and shows the last search and the results.
+- App design: home page, four pages and one colour palette, in `demo/style.css`. The game and the algorithms did not change.
 
 All numbers are in `results/` and in the report.
 

@@ -1,5 +1,7 @@
 # Learned knowledge in Monte Carlo search: 6x6 Othello
 
+<img src="docs/images/app_home.png" width="100%" alt="Home page of the OthelloZero app: a 6x6 board and the three opponents UCT, GRAVE and PUCT">
+
 How much does learned knowledge add to Monte Carlo search? This project
 compares three algorithms on 6x6 Othello:
 
@@ -47,19 +49,18 @@ python demo/app.py             # start the app, then open the link it prints
 
 ## The app
 
-The app has three tabs.
+**Play**: play against the algorithm of your choice. Your last move has a white
+frame and the last move of the AI a blue one.
 
-**Play**: play against the algorithm of your choice.
-
-<img src="docs/images/app_play.png" width="600" alt="Play tab: the board after the first move of the player and the answer of PUCT">
+<img src="docs/images/app_play.png" width="100%" alt="Play page: a game against PUCT, with the legal moves marked">
 
 **Inside the AI**: the visits and value of each move in the last search.
 
-<img src="docs/images/app_inside.png" width="600" alt="Inside the AI tab: table of the moves studied by PUCT">
+<img src="docs/images/app_inside.png" width="100%" alt="Inside the AI page: share of visits of each move, on the board and in a table">
 
 **Results**: the final matches and the endgames, read from the CSV files.
 
-<img src="docs/images/app_results.png" width="600" alt="Results tab: bar chart of the win rate in each final match">
+<img src="docs/images/app_results.png" width="100%" alt="Results page: win rate of each final match with its interval, and right moves in solved endgames">
 
 ## Reproducing the results
 

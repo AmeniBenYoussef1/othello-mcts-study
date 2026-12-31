@@ -61,3 +61,28 @@ def test_play_with_every_algorithm_fills_the_search_table():
         assert out[1] == 2 and out[2] == sq
         assert abs(sum(row[2] for row in table) - 1) < 0.02  # shares of visits
         assert all(row[3] is None or 0 <= row[3] <= 1 for row in table)
+
+
+def test_search_page_shows_the_moves_of_the_last_search():
+    page = app.search_html([["B4", 30, 0.75, 0.6], ["D2", 10, 0.25, None]], "UCT played B4.")
+    assert "UCT played B4." in page and "75%" in page and "D2" in page
+    assert app.NO_SEARCH in app.search_html([], "")
+
+
+def test_results_page_shows_every_match_of_the_csv_files():
+    page = app.results_html()
+    matches = app.match_results()
+    assert len(matches) > 0
+    for name, rate in zip(matches.iloc[:, 0], matches["Win rate"]):
+        assert name in page and f"{rate:.1%}" in page
+
+
+def test_home_page_shows_a_card_for_every_opponent():
+    for name in app.ALGORITHMS:
+        assert name in app.opponent_html(name)
+
+
+def test_theme_and_style_file_are_valid():
+    app.make_theme()
+    with open(app.STYLE_PATH, encoding="utf-8") as f:
+        assert ".cell-legal" in f.read()
