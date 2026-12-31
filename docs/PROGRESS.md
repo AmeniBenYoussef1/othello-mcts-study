@@ -5,7 +5,7 @@
 | 0 | Set up repository, run existing tests | Done (32 tests passed) |
 | 1 | Fair evaluation with paired openings | Done (45 tests pass) |
 | 2 | Simulation and time budgets | Done (69 tests pass) |
-| 3 | GRAVE | In progress: code done (88 tests pass), runs not started |
+| 3 | GRAVE | In progress: code done (93 tests pass), tuning in progress |
 | 4 | Fix known bugs, train the network | To do |
 | 5 | PUCT in the tournament | To do |
 | 6 | Endgame solver and decision quality | To do |
@@ -35,8 +35,8 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 - UCT and PUCT take `n_simulations` or `time_limit` (seconds). The default is still 200 simulations.
 - Time covers the whole `choose_move`, including PUCT's root expansion. It is checked between simulations.
 - Each search reports `last_simulations` and `last_time`; the match CSV stores the totals per game.
-- Speed test (1 torch thread, CPU, untrained 64x5 network): the largest overrun was 1.0 ms for UCT and 2.0 ms for PUCT.
-- With a fixed budget, moves are identical to the code before this step.
+- Speed test (1 torch thread, CPU, untrained 64x5 network), measured again after the UCT fix of step 3: the largest overrun was 0.8 ms for UCT and 1.9 ms for PUCT.
+- With a fixed budget, moves were identical to the code before this step (UCT's moves changed later, with the fix of step 3).
 - Rule: timed matches never run several games in parallel, and torch uses one thread.
 - Games with a time limit cannot be replayed exactly, because the number of simulations depends on the computer.
 
@@ -47,6 +47,9 @@ Windows 11, Python 3.13.14, torch 2.14.0 (CPU build), Intel i5-11400H (6 cores),
 - A stopped run can be started again: finished matches are skipped, an unfinished match is replayed from its start.
 - Tuning stops if the best value is the smallest or largest tested.
 - The final comparison only starts when the code and the chosen settings are committed.
+
+- Bug found during the first tuning: UCT gave the playout result to the wrong player after an odd number of plies. It is fixed and tested. The first tuning is invalid and kept in `results/invalid_uct_bug/`.
+- GRAVE sometimes misses the best move in solved endgames, because its formula has no exploration term. Changing `bias` or doing more simulations did not remove this. To be measured properly in step 6.
 
 ## Known problems, not fixed yet
 - `checkpoint_gen1.pt` was selected with the old, wrong match code. It will be replaced in step 4.

@@ -71,14 +71,19 @@ class MCTSAgent:
         return max(node.children.values(), key=uct)
 
     def _rollout(self, state):
+        """Finish the game at random. Return the result for the player to
+        move in `state` (not for the player to move at the end of the game).
+        """
         rollout_state = state
+        sign = 1
         while not self.game.is_terminal(rollout_state):
             moves = self.game.legal_move_squares(rollout_state)
             if moves:
                 rollout_state = self.game.apply_move(rollout_state, self.rng.choice(moves))
             else:
                 rollout_state = self.game.apply_pass(rollout_state)
-        return self.game.result(rollout_state)
+            sign = -sign  # the other player is now to move
+        return sign * self.game.result(rollout_state)
 
     def _backpropagate(self, node, result):
         while node is not None:

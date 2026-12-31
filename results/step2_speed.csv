@@ -1,73 +1,73 @@
 agent,n_simulations,time_limit,discs_placed,simulations,time,overrun_ms,processor,system,python,torch,device,torch_threads
-UCT,800,,4,800,0.910926,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,4,800,0.913052,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,4,800,0.880308,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,14,800,0.554992,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,14,800,0.565389,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,14,800,0.62372,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,24,800,0.152689,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,24,800,0.086407,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,800,,24,800,0.21058,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,4,85,0.100539,0.539,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,4,85,0.100615,0.615,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,4,79,0.100865,0.865,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,14,128,0.100417,0.417,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,14,128,0.100434,0.434,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,14,132,0.100365,0.365,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,24,444,0.100033,0.033,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,24,1038,0.100043,0.043,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.1,24,282,0.100073,0.073,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,4,421,0.500999,0.999,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,4,435,0.500287,0.287,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,4,451,0.500734,0.734,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,14,727,0.500625,0.625,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,14,708,0.500572,0.572,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,14,712,0.5003,0.3,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,24,13431,0.500014,0.014,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,24,9530,0.500039,0.039,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,0.5,24,2273,0.500088,0.088,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,4,1791,2.000134,0.134,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,4,1769,2.000282,0.282,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,4,1861,2.000907,0.907,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,14,2947,2.000287,0.287,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,14,2978,2.000304,0.304,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,14,2975,2.000613,0.613,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,24,72543,2.000009,0.009,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,24,40469,2.000006,0.006,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-UCT,,2.0,24,36117,2.000016,0.016,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,4,800,1.670453,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,4,800,1.666158,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,4,800,1.663572,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,14,800,1.689191,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,14,800,1.673008,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,14,800,1.685848,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,24,800,0.981816,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,24,800,0.39687,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,800,,24,800,1.558825,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,4,49,0.101464,1.464,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,4,47,0.101163,1.163,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,4,48,0.101084,1.084,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,14,47,0.101318,1.318,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,14,47,0.101837,1.837,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,14,47,0.101373,1.373,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,24,49,0.100595,0.595,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,24,51,0.101747,1.747,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.1,24,50,0.101654,1.654,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,4,245,0.501195,1.195,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,4,240,0.501763,1.763,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,4,241,0.500262,0.262,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,14,236,0.500144,0.144,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,14,244,0.500193,0.193,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,14,218,0.500545,0.545,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,24,253,0.501367,1.367,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,24,2799,0.500012,0.012,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,0.5,24,252,0.501845,1.845,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,4,958,2.001149,1.149,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,4,908,2.000643,0.643,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,4,968,2.000008,0.008,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,14,948,2.001708,1.708,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,14,950,2.000769,0.769,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,14,968,2.000954,0.954,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,24,52045,2.002017,2.017,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,24,53335,2.000024,0.024,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
-PUCT 64x5,,2.0,24,1020,2.001514,1.514,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,4,800,0.882509,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,4,800,0.898418,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,4,800,0.839907,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,14,800,0.548271,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,14,800,0.554965,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,14,800,0.608416,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,24,800,0.157923,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,24,800,0.110495,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,800,,24,800,0.201359,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,4,87,0.100131,0.131,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,4,86,0.100321,0.321,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,4,91,0.100364,0.364,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,14,138,0.100175,0.175,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,14,136,0.100051,0.051,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,14,138,0.100246,0.246,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,24,464,0.10008,0.08,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,24,659,0.100006,0.006,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.1,24,352,0.100083,0.083,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,4,445,0.500363,0.363,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,4,437,0.500237,0.237,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,4,434,0.500829,0.829,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,14,695,0.500172,0.172,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,14,693,0.500684,0.684,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,14,711,0.500583,0.583,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,24,4423,0.500055,0.055,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,24,10415,0.500035,0.035,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,0.5,24,2375,0.500229,0.229,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,4,1789,2.000617,0.617,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,4,1835,2.00061,0.61,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,4,1900,2.000511,0.511,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,14,3056,2.000525,0.525,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,14,3027,2.000384,0.384,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,14,3025,2.000033,0.033,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,24,57636,2.000016,0.016,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,24,53373,2.000019,0.019,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+UCT,,2.0,24,20932,2.000006,0.006,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,4,800,1.67774,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,4,800,1.680633,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,4,800,1.624981,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,14,800,1.636356,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,14,800,1.652916,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,14,800,1.642852,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,24,800,0.951729,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,24,800,0.396366,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,800,,24,800,1.586189,,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,4,49,0.100083,0.083,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,4,49,0.101246,1.246,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,4,50,0.101399,1.399,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,14,49,0.101573,1.573,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,14,49,0.101647,1.647,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,14,49,0.100901,0.901,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,24,52,0.101893,1.893,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,24,51,0.100657,0.657,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.1,24,50,0.10036,0.36,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,4,242,0.500627,0.627,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,4,186,0.501337,1.337,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,4,233,0.50077,0.77,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,14,243,0.501648,1.648,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,14,245,0.501613,1.613,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,14,232,0.500836,0.836,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,24,254,0.501335,1.335,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,24,3243,0.501745,1.745,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,0.5,24,260,0.500438,0.438,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,4,975,2.001416,1.416,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,4,970,2.000247,0.247,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,4,974,2.000274,0.274,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,14,967,2.000951,0.951,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,14,958,2.000225,0.225,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,14,975,2.001913,1.913,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,24,51745,2.000018,0.018,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,24,54433,2.000028,0.028,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
+PUCT 64x5,,2.0,24,1003,2.000117,0.117,"Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",Windows 11,3.13.14,2.14.0+cpu,cpu,1
